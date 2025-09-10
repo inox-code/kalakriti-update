@@ -138,7 +138,13 @@ class DigitalPersonalDashboard extends StatelessWidget {
                 onPressed: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => const UploadPage()),
+                    MaterialPageRoute(
+                      builder: (_) => UploadPage(
+                        artisanName: profileName,
+                        artisanCategory: 'Artisan',
+                        location: 'India',
+                      ),
+                    ),
                   );
                 },
                 icon: const Icon(Icons.add),

@@ -2,7 +2,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'digital_personal_dashboard.dart';
-import 'upload_page.dart'; // Make sure this path matches your file structure!
+import 'upload_page.dart';
+import 'pre_post_overview.dart';
 
 class ShowroomSetup extends StatefulWidget {
   const ShowroomSetup({super.key});
@@ -70,8 +71,8 @@ class _ShowroomSetupState extends State<ShowroomSetup> {
                     backgroundImage: _profileImage != null
                         ? FileImage(File(_profileImage!.path))
                         : const NetworkImage(
-                      'https://storage.googleapis.com/tagjs-prod.appspot.com/v1/BSML5JvnyV/bwaij4n0_expires_30_days.png',
-                    ) as ImageProvider,
+                            'https://storage.googleapis.com/tagjs-prod.appspot.com/v1/BSML5JvnyV/bwaij4n0_expires_30_days.png',
+                          ) as ImageProvider,
                   ),
                   Container(
                     decoration: const BoxDecoration(
@@ -217,7 +218,13 @@ class _ShowroomSetupState extends State<ShowroomSetup> {
                       onPressed: () {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const UploadPage()),
+                          MaterialPageRoute(
+                            builder: (_) => UploadPage(
+                              artisanName: _artistName,
+                              artisanCategory: 'Artisan',
+                              location: 'India',
+                            ),
+                          ),
                         );
                       },
                       style: ElevatedButton.styleFrom(

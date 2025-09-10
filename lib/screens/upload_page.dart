@@ -2,10 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 
-import 'story_generating_page.dart'; // Import your recording UI page
+import 'pre_post_overview.dart';  // Import the preview screen
+import 'story_generating_page.dart'; // Your existing voice recording screen
 
 class UploadPage extends StatefulWidget {
-	const UploadPage({super.key});
+	final String? artisanName;
+	final String? artisanCategory;
+	final String? location;
+
+	const UploadPage({
+		super.key,
+		this.artisanName,
+		this.artisanCategory,
+		this.location,
+	});
 	@override
 	State<UploadPage> createState() => _UploadPageState();
 }
@@ -13,25 +23,57 @@ class UploadPage extends StatefulWidget {
 class _UploadPageState extends State<UploadPage> {
 	File? _image;
 	final picker = ImagePicker();
+
 	String productName = '';
 	String artworkDesc = '';
 	String yourPrice = '';
 
+	// These can be either fixed or dynamically fetched
+	final String detectedCategory = "Ceramic, Paint";
+	final String predictedPrice = "₹2500";
+
 	Future<void> _pickImage() async {
-		final picked = await picker.pickImage(source: ImageSource.gallery, imageQuality: 80);
-		if (picked != null) setState(() => _image = File(picked.path));
+		final pickedFile = await picker.pickImage(
+			source: ImageSource.gallery,
+			imageQuality: 80,
+		);
+		if (pickedFile != null) {
+			setState(() {
+				_image = File(pickedFile.path);
+			});
+		}
 	}
 
 	void _onVoiceAssistantTap() {
 		Navigator.push(
 			context,
-			MaterialPageRoute(builder: (context) => const StoryGeneratingPage()),
+			MaterialPageRoute(builder: (_) => const StoryGeneratingPage()),
 		);
 	}
 
 	void _onUpload() {
-		ScaffoldMessenger.of(context)
-				.showSnackBar(const SnackBar(content: Text('Upload pressed')));
+		if (productName.trim().isEmpty || artworkDesc.trim().isEmpty || yourPrice.trim().isEmpty) {
+			ScaffoldMessenger.of(context).showSnackBar(
+				const SnackBar(content: Text('Please fill in all fields')),
+			);
+			return;
+		}
+
+		Navigator.push(
+			context,
+			MaterialPageRoute(
+				builder: (context) => PrePostOverview(
+					artisanName: widget.artisanName ?? 'Anonymous Artist',
+					artisanCategory: widget.artisanCategory ?? 'Artisan',
+					location: widget.location ?? 'India',
+					productName: productName,
+					productCategory: detectedCategory,
+					productDescription: artworkDesc,
+					previewImagePath: _image?.path ?? 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600',
+					productPrice: yourPrice,
+				),
+			),
+		);
 	}
 
 	@override
@@ -169,25 +211,30 @@ class _UploadPageState extends State<UploadPage> {
 								),
 							),
 							const SizedBox(height: 24),
-							// Category header
-							const Text("Category",
-									style: TextStyle(
-											fontWeight: FontWeight.bold,
-											fontSize: 15,
-											color: Color(0xFF0C141C))),
+							// Category
+							const Text(
+								"Category",
+								style: TextStyle(
+									fontWeight: FontWeight.bold,
+									fontSize: 15,
+									color: Color(0xFF0C141C),
+								),
+							),
 							const SizedBox(height: 7),
-							// Detected Category "muted card"
 							Container(
 								decoration: BoxDecoration(
 									color: const Color(0xFFE8EDF4),
 									borderRadius: BorderRadius.circular(11),
 								),
-								padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 14),
-								child: const Text(
-									"Detected Category",
-									style: TextStyle(
-										color: Color(0xFF97A1B2),
-										fontSize: 15,
+								alignment: Alignment.centerLeft,
+								height: 36,
+								width: 120,
+								padding: const EdgeInsets.symmetric(horizontal: 14),
+								child: Text(
+									detectedCategory,
+									style: const TextStyle(
+										color: Color(0xFF49729B),
+										fontSize: 16,
 									),
 								),
 							),
@@ -215,10 +262,16 @@ class _UploadPageState extends State<UploadPage> {
 									color: const Color(0xFFE8EDF4),
 									borderRadius: BorderRadius.circular(11),
 								),
+								alignment: Alignment.center,
 								height: 36,
 								width: 120,
-								alignment: Alignment.centerLeft,
-								padding: const EdgeInsets.symmetric(horizontal: 14),
+								child: Text(
+									predictedPrice,
+									style: const TextStyle(
+										color: Color(0xFF49729B),
+										fontSize: 16,
+									),
+								),
 							),
 							const SizedBox(height: 18),
 							// Your Price (input box)
@@ -236,9 +289,10 @@ class _UploadPageState extends State<UploadPage> {
 									borderRadius: BorderRadius.circular(11),
 								),
 								child: TextField(
+									keyboardType: TextInputType.number,
 									onChanged: (val) => setState(() => yourPrice = val),
 									decoration: const InputDecoration(
-										hintText: 'Enter your price',
+										hintText: "Enter your price",
 										hintStyle: TextStyle(color: Color(0xFF97A1B2)),
 										border: InputBorder.none,
 										contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),

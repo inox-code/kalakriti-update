@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'SearchPage.dart';
 
 class LatestArtwork extends StatefulWidget {
 	const LatestArtwork({super.key});
@@ -10,11 +11,18 @@ class LatestArtwork extends StatefulWidget {
 class _LatestArtworkState extends State<LatestArtwork> {
 	int _selectedIndex = 0;
 
-	void _onNavTapped(int index) {
-		setState(() {
-			_selectedIndex = index;
-		});
-	}
+       void _onNavTapped(int index) {
+	       if (index == 1) {
+		       Navigator.push(
+			       context,
+			       MaterialPageRoute(builder: (context) => const SearchPage()),
+		       );
+	       } else {
+		       setState(() {
+			       _selectedIndex = index;
+		       });
+	       }
+       }
 
 	@override
 	Widget build(BuildContext context) {
